@@ -1,0 +1,292 @@
+<title>論文速報</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a reading room for a daily preprint bulletin
+   IDEA the bound "current contents" bulletin a research group pins up each morning
+   PICTURE the date rail: each day a row whose bar shows how many papers each kind of source brought
+   COLOUR white ground, black ink, concrete #d8d8d4 planes, safety yellow on the selected day
+   TYPE Hanken Grotesk + Noto Sans JP
+   LAYOUT laptop: rail left 300px, reading column right; phone: rail becomes a horizontal strip above the text */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111111,#ededea);--mute:light-dark(#5d5d58,#a6a6a0);--plane:light-dark(#d8d8d4,#2c2c2a);--line:light-dark(#e3e3df,#33332f);--hi:#ffe600;--hiink:#111;--ax:light-dark(#111,#ededea);--dj:light-dark(#7a7a74,#8d8d86);--wk:light-dark(#b5b5ae,#5b5b56)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Hanken Grotesk","Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+.top{padding-block:28px 18px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.1;letter-spacing:-.02em;margin:0;font-weight:700}
+.sub{color:var(--mute);font-size:14px;margin:6px 0 0}
+.tools{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.legend{display:flex;gap:14px;font-size:13px;color:var(--mute);flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:-1px}
+.btn{font:inherit;font-size:14px;font-weight:500;padding:8px 14px;min-height:40px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+.btn:hover{background:var(--plane)}
+.btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.btn.primary{background:var(--ink);color:var(--bg)}
+.btn[aria-pressed=true]{background:var(--hi);color:var(--hiink);border-color:var(--hiink)}
+.btn:disabled{opacity:.5;cursor:default}
+.wrap{display:grid;grid-template-columns:300px minmax(0,1fr);max-width:1240px;margin:0 auto}
+.rail{border-right:1px solid var(--line);padding:16px 0;position:sticky;top:0;align-self:start;max-height:100svh;overflow-y:auto}
+.day{display:block;width:100%;text-align:left;background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:10px 20px 12px 16px;border-left:4px solid transparent}
+.day:hover{background:color-mix(in srgb,var(--plane) 45%,transparent)}
+.day:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+.day[aria-current=true]{background:var(--hi);color:var(--hiink);border-left-color:var(--hiink)}
+.day .d{font-weight:700;font-size:15px;white-space:nowrap}
+.day .w{font-weight:400;color:var(--mute);margin-left:6px}
+.day[aria-current=true] .w{color:#333}
+.day .h{font-size:13px;line-height:1.45;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bar{display:flex;height:6px;margin-top:8px;background:var(--plane)}
+.bar span{display:block;height:100%}
+.n{font-size:12px;color:var(--mute);margin-top:3px;font-variant-numeric:tabular-nums}
+.day[aria-current=true] .n{color:#333}
+main{padding:28px max(5vw,16px,env(safe-area-inset-right,0px)) 64px 48px}
+.meta{display:flex;flex-wrap:wrap;gap:8px 18px;color:var(--mute);font-size:14px;margin-bottom:10px;align-items:center}
+.chip{background:var(--plane);color:var(--ink);padding:1px 8px;font-size:13px;white-space:nowrap}
+article{max-width:46em}
+article h1{font-size:26px;line-height:1.25;margin:56px 0 14px;padding-top:16px;border-top:4px solid var(--ink);letter-spacing:-.015em}
+article>h1:first-child{margin-top:8px}
+article h2{font-size:19px;line-height:1.4;margin:32px 0 6px;letter-spacing:-.005em}
+article h3{font-size:17px;line-height:1.4;margin:24px 0 6px}
+article p,article li{font-size:16px}
+article a{color:inherit;text-decoration-thickness:1px;text-underline-offset:3px;overflow-wrap:anywhere}
+article code{font-size:14px;background:var(--plane);padding:0 4px;overflow-wrap:anywhere}
+article pre{background:var(--plane);padding:12px 14px;overflow-x:auto}
+article pre code{background:none;padding:0;overflow-wrap:normal}
+article blockquote{margin:12px 0;padding:2px 16px;border-left:4px solid var(--plane);color:var(--mute)}
+.scroll{overflow-x:auto;margin:16px 0}
+article table{border-collapse:collapse;font-size:14px;width:100%}
+article th,article td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+article th{font-weight:700;border-bottom:2px solid var(--ink)}
+.empty{max-width:40em;padding:40px 0}
+.empty h2{font-size:24px;margin:0 0 8px}
+.empty p{color:var(--mute)}
+#settings{max-width:46em}
+.sethead{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.sethead h2{font-size:24px;margin:0;letter-spacing:-.01em}
+.setnote{color:var(--mute);font-size:14px;margin:0 0 16px}
+textarea{width:100%;min-height:60svh;font:15px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink);background:var(--bg);border:1.5px solid var(--ink);padding:12px;resize:vertical}
+textarea:focus-visible{outline:2px solid var(--hi);outline-offset:0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.msg{font-size:14px;color:var(--mute)}
+.note{font-size:13px;color:var(--mute);margin-top:48px;border-top:1px solid var(--line);padding-top:12px;max-width:46em}
+.note a{color:inherit}
+@media(max-width:820px){
+.wrap{grid-template-columns:minmax(0,1fr)}
+.rail{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line);display:flex;overflow-x:auto;overflow-y:hidden;padding:0;scroll-snap-type:x proximity}
+.day{flex:0 0 190px;padding:10px 14px 12px;border-left:0;border-top:4px solid transparent;scroll-snap-align:start}
+.day[aria-current=true]{border-top-color:var(--hiink)}
+main{padding:20px max(5vw,16px,env(safe-area-inset-right,0px)) 48px max(5vw,16px,env(safe-area-inset-left,0px))}
+}
+</style>
+
+<header class="top">
+  <div>
+    <h1>論文速報</h1>
+    <p class="sub">interest.md の興味と取得設定に沿って、平日の朝に自動で追加されます</p>
+  </div>
+  <div class="tools">
+    <div class="legend" aria-hidden="true">
+      <span><i style="background:var(--ax)"></i>arXiv</span>
+      <span><i style="background:var(--dj)"></i>毎日の雑誌</span>
+      <span><i style="background:var(--wk)"></i>週次の雑誌</span>
+    </div>
+    <button class="btn" id="setBtn" type="button" aria-pressed="false">設定 (interest.md)</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav class="rail" id="rail" aria-label="日付"></nav>
+  <main>
+    <div id="digestView">
+      <div class="meta" id="meta"></div>
+      <article id="doc">
+        <div class="empty"><h2>読み込み中</h2><p>速報の一覧を取得しています。</p></div>
+      </article>
+    </div>
+
+    <section id="settings" hidden>
+      <div class="sethead">
+        <h2>設定 (interest.md)</h2>
+        <div class="row" style="margin:0">
+          <button class="btn" id="editBtn" type="button" hidden>編集する</button>
+        </div>
+      </div>
+      <p class="setnote" id="setNote">研究の興味、arXiv の分野、取得する雑誌、実行時刻をここで決めます。次の実行から反映されます。</p>
+      <article id="setView"></article>
+      <form id="setForm" hidden>
+        <label for="setText" class="setnote" style="display:block">Markdown で編集します。取得設定は ```config の枠の中に書きます。</label>
+        <textarea id="setText" spellcheck="false"></textarea>
+        <div class="row">
+          <button class="btn primary" id="saveBtn" type="submit">保存する</button>
+          <button class="btn" id="cancelBtn" type="button">やめる</button>
+          <span class="msg" id="setMsg" role="status"></span>
+        </div>
+      </form>
+    </section>
+
+    <p class="note">取得スクリプト <a href="fetch_papers.py">fetch_papers.py</a>、共通の手順 <a href="PROMPT.md">PROMPT.md</a>、設定のひな形 <a href="interest.md">interest.md</a>。実行時刻を変えたときは、Claude にスケジュールの更新を頼んでください。</p>
+  </main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/9.1.6/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const rail = $('rail'), docEl = $('doc'), metaEl = $('meta');
+const WD = ['日','月','火','水','木','金','土'];
+const DEFAULT_ROLES = {prc:'daily', prl:'weekly', prx:'weekly', plb:'weekly'};
+let days = [], current = null, db = null;
+let settings = {markdown:'', exists:false, version:null}, canEdit = false, editing = false;
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = v => Number.isFinite(+v) ? +v : 0;
+
+function md(el, text){
+  let html = null;
+  try { if (window.DOMPurify && window.marked) html = DOMPurify.sanitize(marked.parse(String(text || '')), {FORBID_TAGS:['style','form','input','iframe']}); } catch(e){ html = null; }
+  if (html === null) { el.textContent = text || ''; return; }
+  el.innerHTML = html;
+  el.querySelectorAll('table').forEach(t => { const w = document.createElement('div'); w.className = 'scroll'; t.replaceWith(w); w.appendChild(t); });
+  el.querySelectorAll('a').forEach(a => { if(!/^https:\/\//.test(a.getAttribute('href') || '')) a.removeAttribute('href'); });
+}
+
+function fmtDate(id){
+  const m = /^(\d{4})(\d{2})(\d{2})$/.exec(id);
+  if(!m) return {d:id, w:'', y:''};
+  const dt = new Date(+m[1], +m[2]-1, +m[3]);
+  return {d:`${+m[2]}月${+m[3]}日`, w:`(${WD[dt.getDay()]})`, y:m[1]};
+}
+
+function split(data){
+  const c = data.counts || {}, roles = data.roles || {};
+  let a = num(c.arxiv), d = 0, w = 0;
+  for (const [k, v] of Object.entries(c)) {
+    if (k === 'arxiv') continue;
+    ((roles[k] || DEFAULT_ROLES[k] || 'daily') === 'weekly') ? (w += num(v)) : (d += num(v));
+  }
+  return {a, d, w};
+}
+
+function empty(title, text){
+  docEl.innerHTML = `<div class="empty"><h2>${esc(title)}</h2><p>${esc(text)}</p></div>`;
+  metaEl.textContent = '';
+}
+
+function renderRail(){
+  const max = Math.max(1, ...days.map(x => { const s = split(x.data); return s.a + s.d + s.w; }));
+  const pct = v => (v / max * 100).toFixed(1) + '%';
+  rail.innerHTML = days.map(x => {
+    const s = split(x.data), f = fmtDate(x.id);
+    return `<button class="day" type="button" data-id="${esc(x.id)}" aria-current="${x.id === current && !showingSettings()}">
+      <div class="d">${esc(f.d)}<span class="w">${esc(f.w)}</span></div>
+      <div class="h">${esc(x.data.headline || '')}</div>
+      <div class="bar"><span style="width:${pct(s.a)};background:var(--ax)"></span><span style="width:${pct(s.d)};background:var(--dj)"></span><span style="width:${pct(s.w)};background:var(--wk)"></span></div>
+      <div class="n">arXiv ${s.a} · 雑誌 ${s.d}${s.w ? ' · 週次 ' + s.w : ''} · 紹介 ${num(x.data.picked)}</div>
+    </button>`;
+  }).join('');
+}
+
+function renderDoc(){
+  const x = days.find(d => d.id === current);
+  if(!x){ empty('まだ速報がありません', '最初の速報は次の実行時刻に追加されます。'); return; }
+  const f = fmtDate(x.id), chips = [];
+  if (x.data.weekly) chips.push('<span class="chip">週次あり</span>');
+  if (x.data.status && x.data.status !== 'ok') chips.push(`<span class="chip">${esc(x.data.status)}</span>`);
+  metaEl.innerHTML = `<span>${esc(f.y)}年${esc(f.d)}${esc(f.w)}</span>${chips.join('')}`;
+  md(docEl, x.data.markdown);
+}
+
+const showingSettings = () => !$('settings').hidden;
+
+function showSettings(on){
+  $('settings').hidden = !on;
+  $('digestView').hidden = on;
+  $('setBtn').setAttribute('aria-pressed', String(on));
+  rail.querySelectorAll('.day').forEach(b => b.setAttribute('aria-current', String(!on && b.dataset.id === current)));
+  try { history.replaceState(null, '', on ? '#settings' : (current ? '#d' + current : '#')); } catch(e){}
+  if (on) renderSettings();
+}
+
+function renderSettings(){
+  $('editBtn').hidden = !canEdit || editing;
+  $('setForm').hidden = !editing;
+  $('setView').hidden = editing;
+  const note = settings.exists ? '研究の興味、arXiv の分野、取得する雑誌、実行時刻をここで決めます。次の実行から反映されます。'
+    : 'まだ保存されていません。ひな形を表示しています。編集して保存すると、次の実行から使われます。';
+  $('setNote').textContent = canEdit ? note : note + '(編集はページの所有者だけができます)';
+  if (!editing) md($('setView'), settings.markdown || '読み込み中…');
+}
+
+function select(id){
+  current = id;
+  showSettings(false);
+  renderDoc();
+}
+
+rail.addEventListener('click', e => {
+  const b = e.target.closest('.day');
+  if (!b) return;
+  select(b.dataset.id);
+  if (matchMedia('(max-width:820px)').matches) docEl.scrollIntoView({block:'start'});
+});
+$('setBtn').addEventListener('click', () => showSettings(!showingSettings()));
+$('editBtn').addEventListener('click', () => { editing = true; $('setText').value = settings.markdown; $('setMsg').textContent = ''; renderSettings(); $('setText').focus(); });
+$('cancelBtn').addEventListener('click', () => { editing = false; renderSettings(); });
+$('setForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!db) return;
+  const text = $('setText').value;
+  if (!/```config[\s\S]*?```/.test(text)) { $('setMsg').textContent = '```config の枠が見つかりません。取得設定はこの枠の中に書いてください。'; return; }
+  $('saveBtn').disabled = true; $('setMsg').textContent = '保存しています…';
+  try {
+    await db.doc('settings/interest').set({markdown: text, updated_at: new Date().toISOString()});
+    settings = {markdown: text, exists: true};
+    editing = false; $('setMsg').textContent = '';
+    renderSettings();
+  } catch(err) {
+    $('setMsg').textContent = '保存できませんでした(' + (err && err.code || 'error') + ')。';
+  } finally { $('saveBtn').disabled = false; }
+});
+
+function fromHash(){ const m = /^#d(\d{8})$/.exec(location.hash); return m ? m[1] : null; }
+window.addEventListener('hashchange', () => {
+  if (location.hash === '#settings') { showSettings(true); return; }
+  const h = fromHash(); if (h && days.some(d => d.id === h)) select(h);
+});
+
+async function loadTemplate(){
+  try { const r = await fetch('interest.md'); if (r.ok) return await r.text(); } catch(e){}
+  return '';
+}
+
+async function start(){
+  if (location.hash === '#settings') showSettings(true);
+  db = window.claude ? await window.claude.use('db') : null;
+  if (!db) { empty('速報を読み込めません', 'この表示ではデータベースが使えません。claude.ai でサインインして開いてください。'); return; }
+  const user = await window.claude.use('user');
+  canEdit = user ? !!(await user.isOwner().catch(() => false)) : false;
+
+  db.doc('settings/interest').onSnapshot(async snap => {
+    if (snap.exists) settings = {markdown: String(snap.data().markdown || ''), exists: true};
+    else settings = {markdown: await loadTemplate(), exists: false};
+    if (showingSettings()) renderSettings();
+  }, () => {});
+
+  let settled = false;
+  const timer = setTimeout(() => { if (!settled) empty('まだ読み込めていません', '接続に時間がかかっています。しばらくしてから開き直してください。'); }, 10000);
+  db.collection('digests').orderBy('date', 'desc').limit(400).onSnapshot(snap => {
+    if (!snap.metadata.fromCache) { settled = true; clearTimeout(timer); }
+    days = snap.docs.filter(d => d.exists).map(d => ({id: d.id, data: d.data() || {}}));
+    const h = fromHash();
+    current = (current && days.some(d => d.id === current)) ? current : (h && days.some(d => d.id === h) ? h : (days[0] ? days[0].id : null));
+    renderRail();
+    renderDoc();
+  }, err => {
+    settled = true; clearTimeout(timer);
+    empty('速報を読み込めません', 'データベースに接続できませんでした(' + (err && err.code || 'error') + ')。');
+  });
+}
+start();
+}
+</script>

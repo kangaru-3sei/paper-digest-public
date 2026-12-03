@@ -1,0 +1,40 @@
+name: Notify new digest
+
+# When a new digests/YYYYMMDD.md is pushed, post it as a GitHub Issue.
+# GitHub then e-mails the repository's watchers (the owner by default),
+# so the digest arrives by mail without storing any mail password.
+on:
+  push:
+    branches: [main]
+    paths: ["digests/*.md"]
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "Digest date to post (YYYYMMDD), e.g. 20261127"
+        required: true
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: notify-digest
+  cancel-in-progress: false
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Post new digests as issues
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+          INPUT_DATE: ${{ github.event.inputs.date }}
+          # Mentioned at the end of each issue: GitHub always notifies (and by default
+          # e-mails) a mentioned user, even one not watching the repository.
+          NOTIFY_USERS: ${{ vars.DIGEST_NOTIFY_USERS || github.repository_owner }}
+        run: python3 .github/scripts/post_digest_issue.py
