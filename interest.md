@@ -26,7 +26,7 @@ author_limit: 10
 github_repo: your-github-name/paper-digest
 
 # 実行のタイミング(日本時間)。記録用。実際の時刻は claude.ai のスケジュールタスクで決まる
-run_time: 10:37
+run_time: 9:00
 run_days: mon-fri
 ```
 
@@ -35,8 +35,6 @@ run_days: mon-fri
 - Crossref 経由: `plb`(Physics Letters B) `npa`(Nuclear Physics A) `npb`(Nuclear Physics B) `epja` `epjc` `jpg`(J. Phys. G) `ptep` `cpc`(Chinese Physics C)
 - 上にない雑誌: `issn:0000-0000` の形で ISSN を書く(Crossref に登録されている雑誌なら取得できる)
 - 件数の少ない雑誌(NPA など)は daily より weekly に入れるほうがよい
-
-arXiv の新着が出るのは日本時間で朝10時ごろなので、その日新着の論文が欲しければそれ以降に時間を指定してください。
 
 ## 2. 研究の興味(論文選びの基準)
 
